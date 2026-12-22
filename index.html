@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>코랩 마우스 반응·미니게임 4종 복사 허브</title>
+  <title>코랩 파이썬</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -16,8 +16,9 @@
     .pop-card {
       background: #ffffff;
       border: 2.5px solid #0f172a;
-      border-radius: 20px;
-      box-shadow: 0 6px 0 #0f172a;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #0f172a;
+      overflow: hidden;
     }
     .btn-pop {
       border: 2px solid #0f172a;
@@ -31,108 +32,111 @@
     pre code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
+    .acc-arrow {
+      transition: transform 0.2s ease;
+    }
+    .acc-item.open .acc-arrow {
+      transform: rotate(180deg);
+    }
+    .acc-body {
+      display: none;
+    }
+    .acc-item.open .acc-body {
+      display: block;
+    }
+    .acc-item.open {
+      grid-column: 1 / -1;
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-900 p-4 md:p-8">
-  <div class="max-w-4xl mx-auto space-y-6">
+  <div class="max-w-5xl mx-auto space-y-5">
     <!-- Header -->
     <header class="pop-card p-5 md:p-6">
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <span class="bg-amber-100 text-amber-800 border border-amber-700 text-xs font-black px-2.5 py-0.5 rounded-full">Google Colab</span>
-        <span class="bg-pink-100 text-pink-800 border border-pink-700 text-xs font-black px-2.5 py-0.5 rounded-full">HTML + JS in Colab</span>
       </div>
-      <h1 class="text-2xl md:text-3xl font-black tracking-tight">🎮 코랩 마우스 반응 &amp; 미니 게임 4종</h1>
+      <h1 class="text-2xl md:text-3xl font-black tracking-tight">🐍 코랩 파이썬</h1>
       <p class="text-sm md:text-base text-slate-600 font-semibold mt-1">
-        <b>마우스 하트 · 마우스 별 · 무지개 그림판 · 별 바구니 받기</b> 코드를 클릭 한 번으로 복사해 코랩 셀에 붙여넣고(<code>Ctrl+V</code>) 실행(<code>▶</code>)해 보세요!
+        원하는 활동 <b>제목을 클릭</b>하면 코드와 수정 팁이 열립니다! 열린 곳에서 <b>[📋 복사하기]</b>를 눌러 코랩에 붙여넣으세요.
       </p>
+
+      <!-- Concept Box: import vs !pip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-200">
+        <div class="bg-sky-50 border-2 border-sky-700 rounded-xl p-3">
+          <div class="text-sm font-black text-sky-900">📦 <code>!pip install ...</code></div>
+          <p class="text-xs font-semibold text-sky-800 mt-1">코랩에 아직 없는 <b>필요한 라이브러리를 설치</b>하는 명령어입니다. (처음 한 번만 실행)</p>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-700 rounded-xl p-3">
+          <div class="text-sm font-black text-emerald-900">🔌 <code>import ...</code></div>
+          <p class="text-xs font-semibold text-emerald-800 mt-1">설치된 라이브러리를 <b>파이썬 코드에서 불러와 사용</b>하는 명령어입니다.</p>
+        </div>
+      </div>
+
+      <!-- 1페이지 전용 코랩 시각 안내 카드 -->
+      <div id="colabIntro" class="mt-4 pt-4 border-t border-slate-200 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-3">
+            <div class="font-black text-amber-950">➕ 코드 셀</div>
+            <p class="font-semibold text-amber-900 mt-0.5">파이썬 코드를 적는 칸입니다.</p>
+          </div>
+          <div class="bg-indigo-50 border-2 border-indigo-400 rounded-xl p-3">
+            <div class="font-black text-indigo-950">▶ 실행 (Shift+Enter)</div>
+            <p class="font-semibold text-indigo-900 mt-0.5">왼쪽 재생 버튼으로 결과를 확인합니다.</p>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-3">
+            <div class="font-black text-emerald-950">📁 파일 &amp; 자동저장</div>
+            <p class="font-semibold text-emerald-900 mt-0.5">드라이브 자동저장, CSV는 임시 보관됩니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap gap-2" id="filterTabs">
+          <button type="button" data-filter="all" class="filter-btn bg-slate-900 text-white border-2 border-slate-900 text-xs md:text-sm font-black px-3.5 py-1.5 rounded-xl">전체 (11)</button>
+          <button type="button" data-filter="python" class="filter-btn bg-white text-slate-800 border-2 border-slate-300 hover:border-slate-900 text-xs md:text-sm font-black px-3.5 py-1.5 rounded-xl">🐍 파이썬 기초 (7)</button>
+          <button type="button" data-filter="mouse" class="filter-btn bg-white text-slate-800 border-2 border-slate-300 hover:border-slate-900 text-xs md:text-sm font-black px-3.5 py-1.5 rounded-xl">🎮 마우스·게임 (4)</button>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="toggleAll(true)" class="bg-slate-100 hover:bg-slate-200 border-2 border-slate-900 text-xs font-black px-3 py-1.5 rounded-lg">모두 열기</button>
+          <button type="button" onclick="toggleAll(false)" class="bg-slate-100 hover:bg-slate-200 border-2 border-slate-900 text-xs font-black px-3 py-1.5 rounded-lg">모두 닫기</button>
+        </div>
+      </div>
     </header>
 
-    <!-- Cards Container -->
-    <main id="cardsContainer" class="space-y-5"></main>
+    <!-- Accordion Cards Container -->
+    <main id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"></main>
+
+    <!-- Pagination -->
+    <nav id="pagination" class="flex items-center justify-center gap-2 pt-2 flex-wrap"></nav>
   </div>
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
-    const ACTIVITIES = [
+    const ALL_ITEMS = [
+      // ===== 1페이지: 마우스 반응 · 미니 게임 4종 (#1 ~ #4) =====
       {
-        badge: '1. 마우스 반응',
-        badgeCls: 'bg-pink-100 text-pink-800 border-pink-700',
-        title: "마우스를 가져다 대면 도망가는 '장난꾸러기 하트'",
-        desc: '코랩 셀 안에서 HTML/JS를 띄워 마우스를 피하는 하트를 체험합니다.',
-        tips: [
-          '[수정①] 배경색: #f1f5f9 → #fef08a (노랑) 등 원하는 색',
-          '[수정②] 크기·속도: font-size:38px → 60px / 0.2s → 0.05s (순간이동)',
-          '[수정③] 이모지/글자: 💖 → 🪳 또는 나 잡아봐라!'
-        ],
-        code: `from IPython.display import HTML, display
-
-display(HTML("""
-<!-- 👇 [수정①] 배경색(#f1f5f9)을 바꿔보세요! -->
-<div id="box" style="position:relative; width:100%; height:220px; background:#f1f5f9; border:3px solid #0f172a; border-radius:16px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
-  <p style="font-weight:900; color:#475569; pointer-events:none;">마우스를 하트에 가져다 대 보세요! 👆</p>
-  <!-- 👇 [수정②] 크기(38px), 도망 속도(0.2s) / [수정③] 이모지(💖) -->
-  <button id="heart" style="position:absolute; left:40px; top:70px; font-size:38px; background:none; border:none; cursor:pointer; transition:all 0.2s ease;">💖</button>
-</div>
-<script>
-  const box = document.getElementById('box');
-  const heart = document.getElementById('heart');
-  heart.addEventListener('mouseenter', () => {
-    const maxX = box.clientWidth - 70;
-    const maxY = box.clientHeight - 70;
-    heart.style.left = Math.floor(Math.random() * maxX) + 'px';
-    heart.style.top = Math.floor(Math.random() * maxY) + 'px';
-  });
-<\/script>
-"""))`
-      },
-      {
-        badge: '2. 마우스 반응',
-        badgeCls: 'bg-sky-100 text-sky-800 border-sky-700',
-        title: "마우스를 부드럽게 따라다니는 '별빛 포인터'",
-        desc: '어두운 네모 안에서 마우스를 움직이면 별이 부드럽게 따라옵니다.',
-        tips: [
-          '[수정①] 배경 테마: #0f172a → #1e3a8a (밤하늘) / #fce7f3 (핑크)',
-          '[수정②] 크기·속도: font-size:32px → 56px / 0.08s → 0.01s (딱 붙음), 0.5s (느림보)',
-          '[수정③] 캐릭터: ⭐ → 🚀, 🐱, 👻, 🐌 등으로 변경'
-        ],
-        code: `from IPython.display import HTML, display
-
-display(HTML("""
-<!-- 👇 [수정①] 배경 테마(#0f172a)를 바꿔보세요! -->
-<div id="stage" style="position:relative; width:100%; height:220px; background:#0f172a; border-radius:16px; overflow:hidden; cursor:none;">
-  <div style="color:#94a3b8; font-weight:800; padding:14px;">이 네모 안에서 마우스를 움직여 보세요! ✨</div>
-  <!-- 👇 [수정②] 크기(32px), 속도(0.08s) / [수정③] 이모지(⭐) -->
-  <div id="star" style="position:absolute; font-size:32px; pointer-events:none; transform:translate(-50%, -50%); transition:left 0.08s linear, top 0.08s linear;">⭐</div>
-</div>
-<script>
-  const stage = document.getElementById('stage');
-  const star = document.getElementById('star');
-  stage.addEventListener('mousemove', (e) => {
-    const rect = stage.getBoundingClientRect();
-    star.style.left = (e.clientX - rect.left) + 'px';
-    star.style.top = (e.clientY - rect.top) + 'px';
-  });
-<\/script>
-"""))`
-      },
-      {
-        badge: '3. 그림 그리기',
+        group: 'mouse',
+        num: '1',
+        badge: '그림 그리기',
         badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-700',
-        title: "마우스를 클릭해서 그리는 '무지개 그림판'",
-        desc: '어두운 캔버스 위에서 마우스를 클릭한 채 드래그하면 무지개 빛으로 그림이 그려집니다!',
+        title: "무지개 그림판",
+        note: '어두운 캔버스 위에서 마우스를 클릭한 채 드래그하면 무지개 빛으로 그림이 그려집니다!',
+        fixNote: null,
         tips: [
-          '[수정①] 배경색: background:#0f172a → #ffffff (흰 도화지)',
-          '[수정②] 붓 굵기: ctx.lineWidth = 6 → 2 (얇은 펜) / 20 (두꺼운 붓)',
-          '[수정③] 마우스 스치기만 해도 그리기: if (!isDrawing) return; 줄을 지워보세요',
-          '[수정④] 색깔 바꾸기: hue += 3 (무지개) → ctx.strokeStyle = "yellow" (단색)'
+          '[수정①] 배경색: background:#0f172a 이 부분을 수정하세요 → 예: #fef08a(노랑), #fce7f3(핑크), #dbeafe(파랑), #ffffff(흰 도화지), #0f172a(검정)',
+          '[수정②] 붓 굵기: ctx.lineWidth = 6 이 부분을 수정하세요 → 예: 2(얇은 펜), 12(사인펜), 25(왕붓)',
+          '[수정③] 마우스 스치기만 해도 그리기: if (!isDrawing) return; 이 줄을 지워보세요',
+          '[수정④] 선 색깔: ctx.strokeStyle = ... 이 부분을 수정하세요 → 예: "yellow"(노랑), "hotpink"(핑크), "deepskyblue"(파랑), "lime"(연두), "white"(흰색)'
         ],
         code: `from IPython.display import HTML, display
 
 display(HTML("""
 <div style="text-align:center;">
-  <!-- 👇 [수정①] 배경색(#0f172a)을 바꿔보세요! -->
+  <!-- 👇 [수정①] 배경색: 아래 줄에서 background:#0f172a 이 부분을 수정하세요 -->
   <canvas id="pad" width="960" height="500" style="width:100%; max-width:960px; height:auto; background:#0f172a; border:3px solid #0f172a; border-radius:16px; cursor:crosshair;"></canvas>
   <div style="margin-top:8px;">
     <button onclick="const c=document.getElementById('pad'); c.getContext('2d').clearRect(0,0,c.width,c.height);" style="padding:8px 18px; font-weight:800; border:2px solid #0f172a; border-radius:10px; background:#fef08a; cursor:pointer;">🧹 다 지우기</button>
@@ -144,7 +148,7 @@ display(HTML("""
   let hue = 0;
   let isDrawing = false;
   let lastX = null, lastY = null;
-  ctx.lineWidth = 6; // 👈 [수정②] 붓 굵기
+  ctx.lineWidth = 6; // 👈 [수정②] 붓 굵기: 숫자 6 이 부분을 수정하세요
   ctx.lineCap = 'round';
 
   function getPos(e) {
@@ -162,9 +166,9 @@ display(HTML("""
   });
 
   canvas.addEventListener('mousemove', (e) => {
-    if (!isDrawing) return; // 👈 [수정③] 이 줄을 지우면 마우스 스치기만 해도 그려짐
+    if (!isDrawing) return; // 👈 [수정③] 그리기 방식: 이 줄을 지우면 마우스 스치기만 해도 그려집니다
     const pos = getPos(e);
-    ctx.strokeStyle = 'hsl(' + hue + ', 95%, 60%)'; // 👈 [수정④] 색깔
+    ctx.strokeStyle = 'hsl(' + hue + ', 95%, 60%)'; // 👈 [수정④] 선 색깔: 이 부분을 'yellow' 등으로 수정하세요
     ctx.beginPath();
     ctx.moveTo(lastX, lastY);
     ctx.lineTo(pos.x, pos.y);
@@ -180,15 +184,85 @@ display(HTML("""
 """))`
       },
       {
-        badge: '4. 미니 게임',
-        badgeCls: 'bg-violet-100 text-violet-800 border-violet-700',
-        title: "마우스로 별을 받는 '10초 별 잡기 게임'",
-        desc: '제한 시간 10초 동안 마우스로 바구니(🧺)를 좌우로 움직여 떨어지는 별(⭐)을 최대한 많이 잡아보세요!',
+        group: 'mouse',
+        num: '2',
+        badge: '마우스 반응',
+        badgeCls: 'bg-pink-100 text-pink-800 border-pink-700',
+        title: "장난꾸러기 하트",
+        note: '마우스를 가져다 대면 이리저리 휙 도망가는 하트를 잡아보세요!',
+        fixNote: null,
         tips: [
-          '[수정①] 배경색: #0f172a → #1e3a8a (밤하늘) / #fce7f3 (파스텔)',
-          '[수정②] 제한 시간: let timeLeft = 10 → 20 (20초 게임)',
-          '[수정③] 이모지 바꾸기: ⭐ → 🍎, 💎, 🍕 / 🧺 → 🐱, 🚗, 🧤',
-          '[수정④] 떨어지는 속도: starY += 6 → 10 (매우 빠름) / 4 (쉬움)'
+          '[수정①] 배경색: background:#f1f5f9 이 부분을 수정하세요 → 예: #fef08a(노랑), #fce7f3(핑크), #dbeafe(파랑), #dcfce7(연두), #0f172a(검정)',
+          '[수정②] 크기·도망 속도: font-size:38px(크기) → 20px(작음) / 60px(큼) / transition:all 0.2s(속도) → 0.05s(순간이동) / 0.8s(느릿느릿)',
+          '[수정③] 이모지/글자: 💖 이 부분을 수정하세요 → 예: 🪳(바퀴벌레), 👻(유령), ⭐(별), 나 잡아봐라!'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<!-- 👇 [수정①] 배경색: 아래 줄에서 background:#f1f5f9 이 부분을 수정하세요 -->
+<div id="box" style="position:relative; width:100%; height:220px; background:#f1f5f9; border:3px solid #0f172a; border-radius:16px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+  <p style="font-weight:900; color:#475569; pointer-events:none;">마우스를 하트에 가져다 대 보세요! 👆</p>
+  <!-- 👇 [수정②] 크기(font-size:38px), 도망 속도(0.2s) / [수정③] 이모지(💖) 이 부분을 수정하세요 -->
+  <button id="heart" style="position:absolute; left:40px; top:70px; font-size:38px; background:none; border:none; cursor:pointer; transition:all 0.2s ease;">💖</button>
+</div>
+<script>
+  const box = document.getElementById('box');
+  const heart = document.getElementById('heart');
+  heart.addEventListener('mouseenter', () => {
+    const maxX = box.clientWidth - 70;
+    const maxY = box.clientHeight - 70;
+    heart.style.left = Math.floor(Math.random() * maxX) + 'px';
+    heart.style.top = Math.floor(Math.random() * maxY) + 'px';
+  });
+<\/script>
+"""))`
+      },
+      {
+        group: 'mouse',
+        num: '3',
+        badge: '마우스 반응',
+        badgeCls: 'bg-sky-100 text-sky-800 border-sky-700',
+        title: "별빛 포인터",
+        note: '어두운 밤하늘 네모 안에서 마우스를 움직이면 별이 부드럽게 따라옵니다.',
+        fixNote: null,
+        tips: [
+          '[수정①] 배경 테마: background:#0f172a 이 부분을 수정하세요 → 예: #fef08a(노랑), #fce7f3(핑크), #dbeafe(파랑), #1e3a8a(밤하늘), #0f172a(검정)',
+          '[수정②] 크기·따라오는 속도: font-size:32px(크기) → 20px(작음) / 56px(왕별) / 0.08s(속도) → 0.01s(딱 붙음) / 0.5s(느림보)',
+          '[수정③] 캐릭터: ⭐ 이 부분을 수정하세요 → 예: 🚀(로켓), 🐱(고양이), 👻(유령), 🐌(달팽이), 💖(하트)'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<!-- 👇 [수정①] 배경 테마: 아래 줄에서 background:#0f172a 이 부분을 수정하세요 -->
+<div id="stage" style="position:relative; width:100%; height:220px; background:#0f172a; border-radius:16px; overflow:hidden; cursor:none;">
+  <div style="color:#94a3b8; font-weight:800; padding:14px;">이 네모 안에서 마우스를 움직여 보세요! ✨</div>
+  <!-- 👇 [수정②] 크기(font-size:32px), 속도(0.08s) / [수정③] 이모지(⭐) 이 부분을 수정하세요 -->
+  <div id="star" style="position:absolute; font-size:32px; pointer-events:none; transform:translate(-50%, -50%); transition:left 0.08s linear, top 0.08s linear;">⭐</div>
+</div>
+<script>
+  const stage = document.getElementById('stage');
+  const star = document.getElementById('star');
+  stage.addEventListener('mousemove', (e) => {
+    const rect = stage.getBoundingClientRect();
+    star.style.left = (e.clientX - rect.left) + 'px';
+    star.style.top = (e.clientY - rect.top) + 'px';
+  });
+<\/script>
+"""))`
+      },
+      {
+        group: 'mouse',
+        num: '4',
+        badge: '미니 게임',
+        badgeCls: 'bg-violet-100 text-violet-800 border-violet-700',
+        title: "10초 별 잡기 게임",
+        note: '제한 시간 10초 동안 마우스로 바구니(🧺)를 좌우로 움직여 떨어지는 별(⭐)을 최대한 많이 잡아보세요!',
+        fixNote: null,
+        tips: [
+          '[수정①] 배경색: background:#0f172a 이 부분을 수정하세요 → 예: #fef08a(노랑), #fce7f3(핑크), #dbeafe(파랑), #1e3a8a(밤하늘), #0f172a(검정)',
+          '[수정②] 제한 시간: let timeLeft = 10 및 timeLeft = 10 이 두 곳의 10을 수정하세요 → 예: 5(스피드), 20(여유), 30(마라톤)',
+          '[수정③] 이모지: ⭐ → 🍎(사과), 💎(보석), 🍕(피자), 🍩(도넛) / 🧺 → 🐱(고양이), 🚗(자동차), 🧤(장갑), 🐸(개구리)',
+          '[수정④] 떨어지는 속도: starY += 6 이 부분을 수정하세요 → 예: 3(쉬움), 6(보통), 10(매우 빠름), 14(지옥 난이도)'
         ],
         code: `from IPython.display import HTML, display
 
@@ -199,7 +273,7 @@ display(HTML("""
     <span>⭐ 점수: <span id="gScore" style="color:#2563eb;">0</span>점</span>
     <button onclick="startStarGame()" style="padding:4px 14px; font-weight:800; border:2px solid #0f172a; border-radius:8px; background:#fef08a; cursor:pointer;">시작 / 다시하기</button>
   </div>
-  <!-- 👇 [수정①] 배경색(#0f172a)을 바꿔보세요! -->
+  <!-- 👇 [수정①] 배경색: 아래 줄에서 background:#0f172a 이 부분을 수정하세요 -->
   <canvas id="game" width="760" height="360" style="width:100%; max-width:760px; height:auto; background:#0f172a; border:3px solid #0f172a; border-radius:16px; cursor:none;"></canvas>
 </div>
 <script>
@@ -209,7 +283,7 @@ display(HTML("""
   let starX = Math.random() * (g.width - 40) + 20;
   let starY = 0;
   let score = 0;
-  let timeLeft = 10; // 👈 [수정②] 제한 시간(초)
+  let timeLeft = 10; // 👈 [수정②] 제한 시간: 숫자 10 이 부분을 수정하세요 (아래 startStarGame에도 있음)
   let playing = false;
   let loopId = null;
   let timerId = null;
@@ -223,13 +297,13 @@ display(HTML("""
     gctx.clearRect(0, 0, g.width, g.height);
     gctx.font = '38px sans-serif';
     gctx.textAlign = 'center';
-    gctx.fillText('⭐', starX, starY);         // 👈 [수정③] 떨어지는 이모지
-    gctx.fillText('🧺', basketX, g.height - 20); // 👈 [수정③] 바구니 이모지
+    gctx.fillText('⭐', starX, starY);         // 👈 [수정③] 떨어지는 이모지: '⭐' 이 부분을 수정하세요
+    gctx.fillText('🧺', basketX, g.height - 20); // 👈 [수정③] 바구니 이모지: '🧺' 이 부분을 수정하세요
   }
 
   function updateGame() {
     if (!playing) return;
-    starY += 6; // 👈 [수정④] 떨어지는 속도
+    starY += 6; // 👈 [수정④] 떨어지는 속도: 숫자 6 이 부분을 수정하세요
     if (starY > g.height - 55 && starY < g.height - 10 && Math.abs(starX - basketX) < 42) {
       score += 1;
       document.getElementById('gScore').textContent = score;
@@ -247,7 +321,7 @@ display(HTML("""
     cancelAnimationFrame(loopId);
     clearInterval(timerId);
     score = 0;
-    timeLeft = 10; // 👈 [수정②] 제한 시간(초) - 위와 똑같이 맞춰주세요
+    timeLeft = 10; // 👈 [수정②] 제한 시간: 숫자 10 이 부분을 위와 똑같이 수정하세요
     starY = 0;
     starX = Math.random() * (g.width - 60) + 30;
     playing = true;
@@ -272,8 +346,502 @@ display(HTML("""
   drawFrame();
 <\/script>
 """))`
+      },
+      // ===== 2~3페이지: 파이썬 기초 7종 (#5 ~ #11, 모두 무설치·시각화) =====
+      {
+        group: 'python',
+        num: '5',
+        badge: '랜덤',
+        badgeCls: 'bg-amber-100 text-amber-800 border-amber-700',
+        title: '오늘의 운세 뽑기',
+        note: '버튼을 누르면 룰렛이 돌아가고, 다시 클릭하면 딱! 멈추며 오늘의 운세가 뽑힙니다.',
+        fixNote: null,
+        tips: [
+          '[수정①] 운세 문장: fortunes 배열 안에 따옴표("...")와 쉼표(,)로 나만의 운세를 추가·수정하세요',
+          '[수정②] 카드 배경색: linear-gradient(135deg,#fef08a,#fde68a) 이 부분을 다른 색으로 바꿔보세요'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<div style="text-align:center; font-family:sans-serif; max-width:760px; margin:0;">
+  <!-- 👇 [수정②] 카드 배경색: 아래 줄의 #fef08a, #fde68a 색상을 수정하세요 -->
+  <div id="ftCard" style="border:3px solid #0f172a; border-radius:20px; padding:26px 20px; background:linear-gradient(135deg,#fef08a,#fde68a); box-shadow:0 6px 0 #0f172a; min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; transition:transform 0.12s ease;">
+    <div id="ftEmoji" style="font-size:50px;">🔮</div>
+    <div id="ftStars" style="font-size:20px; letter-spacing:2px;">⭐ ⭐ ⭐ ⭐ ⭐</div>
+    <div id="ftText" style="font-size:20px; font-weight:900; color:#0f172a;">아래 버튼을 눌러 룰렛을 돌려보세요!</div>
+  </div>
+  <button id="ftBtn" onclick="toggleFortune()" style="margin-top:14px; padding:10px 26px; font-size:16px; font-weight:900; border:2.5px solid #0f172a; border-radius:12px; background:#6366f1; color:#fff; box-shadow:0 4px 0 #0f172a; cursor:pointer;">🎲 룰렛 돌리기</button>
+</div>
+<script>
+  // 👇 [수정①] 운세 목록: [이모지, 별개수, 한줄문장] 형식으로 수정·추가하세요
+  const fortunes = [
+    ['🎉', 5, '대박! 오늘 기분 좋은 일이 생겨요!'],
+    ['🍚', 4, '급식이 평소보다 훨씬 맛있을 거예요!'],
+    ['🎮', 5, '오늘 하는 게임에서 연승할 운이에요!'],
+    ['🤝', 4, '친구와 크게 웃을 일이 생겨요!'],
+    ['🍪', 3, '뜻밖의 간식이 생길 예감이에요!'],
+    ['📝', 5, '시험·퀴즈 운 최고! 아는 게 잘 나와요!'],
+    ['😴', 3, '오늘은 푹 쉬면 에너지가 충전돼요!'],
+    ['🎵', 4, '좋아하는 노래가 우연히 흘러나와요!'],
+    ['🎒', 2, '깜빡하는 물건 조심! 가방을 확인하세요!'],
+    ['🍀', 5, '오늘의 행운 숫자는 7! 좋은 시작이에요!']
+  ];
+  let spinning = false;
+  let spinTimer = null;
+  let tick = 0;
+
+  function showRandomFortune() {
+    const f = fortunes[Math.floor(Math.random() * fortunes.length)];
+    document.getElementById('ftEmoji').textContent = f[0];
+    document.getElementById('ftStars').textContent = '⭐'.repeat(f[1]) + '☆'.repeat(5 - f[1]);
+    document.getElementById('ftText').textContent = f[2];
+  }
+
+  function toggleFortune() {
+    const btn = document.getElementById('ftBtn');
+    const card = document.getElementById('ftCard');
+    if (!spinning) {
+      spinning = true;
+      btn.textContent = '🛑 멈추기!';
+      btn.style.background = '#e11d48';
+      spinTimer = setInterval(() => {
+        showRandomFortune();
+        card.style.transform = tick % 2 === 0 ? 'scale(0.97)' : 'scale(1.02)';
+        tick += 1;
+      }, 75);
+    } else {
+      spinning = false;
+      clearInterval(spinTimer);
+      card.style.transform = 'scale(1)';
+      btn.textContent = '🎲 룰렛 돌리기';
+      btn.style.background = '#6366f1';
+    }
+  }
+<\/script>
+"""))`
+      },
+      {
+        group: 'python',
+        num: '6',
+        badge: '단어 구름',
+        badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-700',
+        title: '워드클라우드 만들기',
+        note: '한 단어씩 입력하고 Enter를 누를 때마다 구름에 추가되며, 중복된 단어는 점점 커집니다!',
+        fixNote: null,
+        tips: [
+          '[수정①] 초기 단어 목록: let wordFreq = { ... } 안의 단어를 원하는 기본 단어로 바꿔보세요',
+          '[수정②] 색상 팔레트: colors 배열 안의 색상 코드를 원하는 색으로 바꿔보세요'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<div style="font-family:sans-serif; max-width:820px; margin:0; text-align:center;">
+  <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+    <input id="wcInput" type="text" placeholder="단어 하나 입력 후 Enter!" style="flex:1; min-width:200px; padding:10px 14px; font-size:14px; font-weight:700; border:2.5px solid #0f172a; border-radius:12px;" />
+    <button onclick="addWord()" style="padding:10px 18px; font-size:14px; font-weight:900; border:2.5px solid #0f172a; border-radius:12px; background:#10b981; color:#fff; box-shadow:0 3px 0 #0f172a; cursor:pointer;">➕ 추가</button>
+    <button onclick="resetCloud()" style="padding:10px 14px; font-size:14px; font-weight:900; border:2.5px solid #0f172a; border-radius:12px; background:#fef08a; box-shadow:0 3px 0 #0f172a; cursor:pointer;">🧹 비우기</button>
+  </div>
+  <div id="wcBox" style="min-height:220px; padding:22px; border:3px solid #0f172a; border-radius:20px; background:#ffffff; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 18px; box-shadow:0 6px 0 #0f172a;"></div>
+</div>
+<script>
+  // 👇 [수정①] 초기 단어와 횟수
+  let wordFreq = { '행복': 1, '친구': 1, '게임': 2, '코딩': 1 };
+  // 👇 [수정②] 단어 색상 목록
+  const colors = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777'];
+
+  function renderCloud() {
+    const entries = Object.entries(wordFreq);
+    const box = document.getElementById('wcBox');
+    if (entries.length === 0) {
+      box.innerHTML = '<span style="color:#94a3b8; font-weight:700;">위 칸에 단어를 입력하고 Enter를 눌러보세요!</span>';
+      return;
+    }
+    const max = Math.max(1, ...Object.values(wordFreq));
+    box.innerHTML = entries.map(([w, c]) => {
+      const size = 18 + Math.round((c / max) * 44);
+      const col = colors[w.length % colors.length];
+      return '<span style="font-size:' + size + 'px; font-weight:900; color:' + col + '; display:inline-block; line-height:1.15; transition:all 0.2s ease;">' + w + '</span>';
+    }).join('');
+  }
+
+  function addWord() {
+    const inp = document.getElementById('wcInput');
+    const w = inp.value.trim();
+    if (!w) return;
+    wordFreq[w] = (wordFreq[w] || 0) + 1;
+    inp.value = '';
+    renderCloud();
+  }
+
+  function resetCloud() {
+    wordFreq = {};
+    renderCloud();
+  }
+
+  document.getElementById('wcInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addWord();
+    }
+  });
+
+  renderCloud();
+<\/script>
+"""))`
+      },
+      {
+        group: 'python',
+        num: '7',
+        badge: '시간 측정',
+        badgeCls: 'bg-teal-100 text-teal-800 border-teal-700',
+        title: '반응속도 테스트',
+        note: '상자가 빨간색에서 초록색으로 바뀌는 순간 최대한 빠르게 클릭해 보세요!',
+        fixNote: null,
+        tips: [
+          '[수정①] 대기 시간: 1200 + Math.random() * 2400 이 부분을 수정하세요 → 예: 500 + Math.random() * 1500 (빠르게 바뀜), 2000 + Math.random() * 4000 (긴장감 UP)',
+          '[수정②] 신호 색상: #10b981(초록), #e11d48(빨강) 이 부분을 수정하세요 → 예: #2563eb(파랑), #facc15(노랑), #ec4899(핑크)',
+          '[수정③] 신호 문구: 지금 클릭! / 기다리세요... 이 부분을 수정하세요 → 예: 발사!!, 눌러!!'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<div style="text-align:left; font-family:sans-serif;">
+  <button id="rxBox" style="width:100%; max-width:760px; height:220px; border:3px solid #0f172a; border-radius:20px; background:#f1f5f9; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; margin:0; transition:background 0.1s;">
+    <span id="rxEmoji" style="font-size:46px;">⏱️</span>
+    <span id="rxText" style="font-size:24px; font-weight:900; color:#0f172a;">여기를 눌러 시작하기</span>
+    <span id="rxSub" style="font-size:14px; font-weight:700; color:#475569;">빨간색일 때는 기다렸다가 초록색에 누르세요!</span>
+  </button>
+</div>
+<script>
+  const rxBox = document.getElementById('rxBox');
+  const rxEmoji = document.getElementById('rxEmoji');
+  const rxText = document.getElementById('rxText');
+  const rxSub = document.getElementById('rxSub');
+  let state = 'idle', timer = null, startTime = 0;
+
+  rxBox.addEventListener('click', () => {
+    if (state === 'idle' || state === 'done') {
+      state = 'wait';
+      rxBox.style.background = '#e11d48'; // 👈 [수정②] 대기 색상: #e11d48(빨강) 이 부분을 수정하세요
+      rxEmoji.textContent = '🛑';
+      rxText.textContent = '초록색이 될 때까지 기다리세요...'; // 👈 [수정③] 대기 문구
+      rxText.style.color = '#ffffff';
+      rxSub.textContent = '미리 누르면 부정출발이에요!';
+      rxSub.style.color = '#ffe4e6';
+
+      // 👇 [수정①] 대기 시간(1.2초 ~ 3.6초 랜덤): 숫자 1200, 2400 이 부분을 수정하세요
+      timer = setTimeout(() => {
+        state = 'ready';
+        startTime = performance.now();
+        rxBox.style.background = '#10b981'; // 👈 [수정②] 클릭 색상: #10b981(초록) 이 부분을 수정하세요
+        rxEmoji.textContent = '⚡';
+        rxText.textContent = '지금 클릭!'; // 👈 [수정③] 신호 문구
+        rxSub.textContent = '최대한 빨리 누르세요!';
+        rxSub.style.color = '#d1fae5';
+      }, 1200 + Math.random() * 2400);
+
+    } else if (state === 'wait') {
+      clearTimeout(timer);
+      state = 'done';
+      rxBox.style.background = '#fef08a';
+      rxEmoji.textContent = '⚠️';
+      rxText.textContent = '너무 빨리 눌렀어요! (부정출발)';
+      rxText.style.color = '#b91c1c';
+      rxSub.textContent = '다시 누르면 재측정합니다';
+      rxSub.style.color = '#475569';
+
+    } else if (state === 'ready') {
+      const ms = Math.round(performance.now() - startTime);
+      state = 'done';
+      rxBox.style.background = '#e0f2fe';
+      rxEmoji.textContent = '🎉';
+      rxText.textContent = ms + ' ms (' + (ms / 1000).toFixed(3) + '초)';
+      rxText.style.color = '#0f172a';
+      rxSub.textContent = (ms < 250 ? '초인급 순발력! 🔥' : ms < 380 ? '평균 이상이에요! 👍' : '좋아요! 다시 도전해 보세요!') + ' (클릭 시 재시작)';
+      rxSub.style.color = '#334155';
+    }
+  });
+<\/script>
+"""))`
+      },
+      {
+        group: 'python',
+        num: '8',
+        badge: '픽셀 아트',
+        badgeCls: 'bg-pink-100 text-pink-800 border-pink-700',
+        title: '내 마음대로 픽셀 하트 그리기',
+        note: '5×5 숫자(0과 1)를 matplotlib 픽셀 이미지로 예쁘게 그려줍니다!',
+        fixNote: null,
+        tips: [
+          '[수정①] heart 배열: 0(배경)과 1(색칠)을 바꿔 스마일, 별 등 나만의 5×5 픽셀 그림으로 수정해 보세요',
+          '[수정②] cmap="Reds": "Blues"(파랑), "Greens"(초록), "Purples"(보라), "rainbow"(무지개) 등으로 바꿔보세요'
+        ],
+        code: `import matplotlib.pyplot as plt
+
+# 👇 [수정①] 픽셀 설계도: 1은 색칠, 0은 배경입니다
+heart = [
+    [0, 1, 0, 1, 0],
+    [1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1],
+    [0, 1, 1, 1, 0],
+    [0, 0, 1, 0, 0]
+]
+
+# 👇 [수정②] 색깔 테마: 'Reds'를 'Blues', 'Greens', 'Purples', 'rainbow' 등으로 수정하세요
+plt.imshow(heart, cmap='Reds')
+plt.axis('off')
+plt.title("My Pixel Heart")
+plt.show()`
+      },
+      {
+        group: 'python',
+        num: '9',
+        badge: '게임',
+        badgeCls: 'bg-sky-100 text-sky-800 border-sky-700',
+        title: '가위바위보',
+        note: '✌️✊✋ 버튼으로 컴퓨터와 대결하세요! 나와 컴퓨터의 승리 횟수가 각각 표시됩니다.',
+        fixNote: null,
+        tips: [
+          '[수정①] 배경색: background:#f8fafc 이 부분을 수정하세요 → 예: #fef9c3(노랑), #fce7f3(핑크), #e0f2fe(하늘)',
+          '[수정②] 이모지 크기: font-size:56px 이 부분을 수정하세요 → 예: 42px(작게), 72px(크게)'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<!-- 👇 [수정①] 배경색: #f8fafc 부분을 원하는 색으로 수정하세요 -->
+<div style="font-family:sans-serif; max-width:760px; margin:0; text-align:center; border:3px solid #0f172a; border-radius:20px; padding:20px; background:#f8fafc; box-shadow:0 6px 0 #0f172a;">
+  <div style="display:flex; justify-content:space-around; align-items:center; background:#fff; border:2px solid #0f172a; border-radius:16px; padding:16px; margin-bottom:14px;">
+    <div>
+      <div style="font-size:12px; font-weight:800; color:#64748b;">나</div>
+      <!-- 👇 [수정②] 이모지 크기: 56px -->
+      <div id="meEmoji" style="font-size:56px;">❓</div>
+      <div style="margin-top:6px; font-size:15px; font-weight:900; color:#2563eb;"><span id="meWins">0</span>승</div>
+    </div>
+    <div style="font-size:22px; font-weight:900; color:#94a3b8;">VS</div>
+    <div>
+      <div style="font-size:12px; font-weight:800; color:#64748b;">컴퓨터</div>
+      <div id="comEmoji" style="font-size:56px;">🤖</div>
+      <div style="margin-top:6px; font-size:15px; font-weight:900; color:#e11d48;"><span id="comWins">0</span>승</div>
+    </div>
+  </div>
+  <div id="rpsResult" style="font-size:20px; font-weight:900; color:#0f172a; margin-bottom:14px; min-height:28px;">버튼을 눌러 대결하세요!</div>
+  <div style="display:flex; justify-content:center; gap:10px;">
+    <button onclick="playRps('가위')" style="font-size:28px; padding:10px 18px; border:2.5px solid #0f172a; border-radius:14px; background:#fef08a; box-shadow:0 4px 0 #0f172a; cursor:pointer;">✌️</button>
+    <button onclick="playRps('바위')" style="font-size:28px; padding:10px 18px; border:2.5px solid #0f172a; border-radius:14px; background:#bfdbfe; box-shadow:0 4px 0 #0f172a; cursor:pointer;">✊</button>
+    <button onclick="playRps('보')" style="font-size:28px; padding:10px 18px; border:2.5px solid #0f172a; border-radius:14px; background:#bbf7d0; box-shadow:0 4px 0 #0f172a; cursor:pointer;">✋</button>
+  </div>
+</div>
+<script>
+  const emojiMap = { '가위': '✌️', '바위': '✊', '보': '✋' };
+  const beatMap = { '가위': '보', '바위': '가위', '보': '바위' };
+  let meWins = 0, comWins = 0;
+
+  function playRps(me) {
+    const choices = ['가위', '바위', '보'];
+    const com = choices[Math.floor(Math.random() * 3)];
+    document.getElementById('meEmoji').textContent = emojiMap[me];
+    document.getElementById('comEmoji').textContent = emojiMap[com];
+    const res = document.getElementById('rpsResult');
+    if (me === com) {
+      res.textContent = '비겼어요! 😐';
+      res.style.color = '#475569';
+    } else if (beatMap[me] === com) {
+      meWins += 1;
+      document.getElementById('meWins').textContent = meWins;
+      res.textContent = '🎉 내가 이겼어요!';
+      res.style.color = '#059669';
+    } else {
+      comWins += 1;
+      document.getElementById('comWins').textContent = comWins;
+      res.textContent = '😢 컴퓨터가 이겼어요!';
+      res.style.color = '#e11d48';
+    }
+  }
+<\/script>
+"""))`
+      },
+      {
+        group: 'python',
+        num: '10',
+        badge: '게임',
+        badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-700',
+        title: '숫자 up down 맞히기',
+        note: '1~20 사이의 숨겨진 숫자를 5번 안에 맞혀보세요! 큰 UP/DOWN 카드가 힌트를 줍니다.',
+        fixNote: null,
+        tips: [
+          '[수정①] 숫자 범위: let maxNum = 20 이 부분을 수정하세요 → 예: 10(쉬움), 50(보통), 100(어려움)',
+          '[수정②] 기회 횟수: let maxTry = 5 이 부분을 수정하세요 → 예: 3(하드모드), 7(넉넉함)'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<div style="font-family:sans-serif; max-width:760px; margin:0; text-align:center; border:3px solid #0f172a; border-radius:20px; padding:20px; background:#f8fafc; box-shadow:0 6px 0 #0f172a;">
+  <div style="font-size:14px; font-weight:900; color:#475569; margin-bottom:10px;">
+    범위: 1 ~ <span id="ngMax">20</span> &nbsp;|&nbsp; 남은 기회: <span id="ngLeft" style="color:#e11d48;">5</span>번
+  </div>
+  <div id="ngBox" style="border:2.5px solid #0f172a; border-radius:16px; background:#fff; padding:20px; margin-bottom:12px;">
+    <div id="ngIcon" style="font-size:48px;">❓</div>
+    <div id="ngMsg" style="font-size:20px; font-weight:900; color:#0f172a; margin-top:4px;">숫자를 입력하고 눌러보세요!</div>
+  </div>
+  <div style="display:flex; justify-content:center; gap:8px;">
+    <input id="ngInput" type="number" placeholder="숫자 입력" style="width:130px; padding:10px; font-size:16px; font-weight:900; text-align:center; border:2.5px solid #0f172a; border-radius:12px;" />
+    <button onclick="checkGuess()" style="padding:10px 20px; font-size:15px; font-weight:900; border:2.5px solid #0f172a; border-radius:12px; background:#2563eb; color:#fff; box-shadow:0 3px 0 #0f172a; cursor:pointer;">확인</button>
+    <button onclick="resetGuessGame()" style="padding:10px 14px; font-size:14px; font-weight:900; border:2.5px solid #0f172a; border-radius:12px; background:#fef08a; box-shadow:0 3px 0 #0f172a; cursor:pointer;">다시</button>
+  </div>
+  <div id="ngHist" style="margin-top:12px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px;"></div>
+</div>
+<script>
+  let maxNum = 20; // 👈 [수정①] 숫자 범위 (예: 10, 50, 100)
+  let maxTry = 5;  // 👈 [수정②] 기회 횟수
+  let answer = 0, leftTry = 0, ngOver = false;
+
+  function resetGuessGame() {
+    answer = Math.floor(Math.random() * maxNum) + 1;
+    leftTry = maxTry;
+    ngOver = false;
+    document.getElementById('ngMax').textContent = maxNum;
+    document.getElementById('ngLeft').textContent = leftTry;
+    document.getElementById('ngIcon').textContent = '❓';
+    document.getElementById('ngMsg').textContent = '1~' + maxNum + ' 숫자를 맞혀보세요!';
+    document.getElementById('ngBox').style.background = '#fff';
+    document.getElementById('ngHist').innerHTML = '';
+    document.getElementById('ngInput').value = '';
+  }
+
+  function checkGuess() {
+    if (ngOver) return;
+    const val = Number(document.getElementById('ngInput').value);
+    if (!val || val < 1 || val > maxNum) return;
+    leftTry -= 1;
+    document.getElementById('ngLeft').textContent = leftTry;
+    const tag = document.createElement('span');
+    tag.style.cssText = 'padding:4px 10px; border:2px solid #0f172a; border-radius:999px; font-size:12px; font-weight:900; background:#e2e8f0;';
+    if (val === answer) {
+      ngOver = true;
+      document.getElementById('ngIcon').textContent = '🎉';
+      document.getElementById('ngMsg').textContent = '정답! ' + answer + '입니다!';
+      document.getElementById('ngBox').style.background = '#d1fae5';
+      tag.textContent = val + ' ✅';
+    } else if (val < answer) {
+      document.getElementById('ngIcon').textContent = '⬆️';
+      document.getElementById('ngMsg').textContent = 'UP! 더 큰 수예요!';
+      document.getElementById('ngBox').style.background = '#dbeafe';
+      tag.textContent = val + ' ↑';
+    } else {
+      document.getElementById('ngIcon').textContent = '⬇️';
+      document.getElementById('ngMsg').textContent = 'DOWN! 더 작은 수예요!';
+      document.getElementById('ngBox').style.background = '#ffedd5';
+      tag.textContent = val + ' ↓';
+    }
+    document.getElementById('ngHist').appendChild(tag);
+    if (!ngOver && leftTry <= 0) {
+      ngOver = true;
+      document.getElementById('ngIcon').textContent = '😢';
+      document.getElementById('ngMsg').textContent = '실패! 정답은 ' + answer + '이었어요';
+      document.getElementById('ngBox').style.background = '#fee2e2';
+    }
+    document.getElementById('ngInput').value = '';
+  }
+  resetGuessGame();
+<\/script>
+"""))`
+      },
+      {
+        group: 'python',
+        num: '11',
+        badge: '종합 게임',
+        badgeCls: 'bg-violet-100 text-violet-800 border-violet-700',
+        title: '숫자 야구 게임',
+        note: '서로 다른 숫자 3개를 입력하면 S(스트라이크)·B(볼)가 전광판 불빛으로 켜집니다!',
+        fixNote: null,
+        tips: [
+          '[수정①] 기회 횟수: let bbMax = 9 이 부분을 수정하세요 → 예: 5(하드모드), 12(넉넉함)'
+        ],
+        code: `from IPython.display import HTML, display
+
+display(HTML("""
+<div style="font-family:sans-serif; max-width:760px; margin:0; text-align:center; border:3px solid #0f172a; border-radius:20px; padding:20px; background:#0f172a; color:#fff; box-shadow:0 6px 0 #334155;">
+  <div style="font-size:18px; font-weight:900; color:#facc15; margin-bottom:10px;">⚾ 숫자 야구 전광판 (남은 기회: <span id="bbLeft">9</span>)</div>
+  <div style="display:flex; justify-content:center; gap:18px; background:#1e293b; border:2px solid #475569; border-radius:14px; padding:14px; margin-bottom:12px;">
+    <div>
+      <div style="font-size:12px; font-weight:800; color:#94a3b8; margin-bottom:4px;">STRIKE</div>
+      <div id="sLights" style="font-size:22px; letter-spacing:4px;">⚫⚫⚫</div>
+    </div>
+    <div>
+      <div style="font-size:12px; font-weight:800; color:#94a3b8; margin-bottom:4px;">BALL</div>
+      <div id="bLights" style="font-size:22px; letter-spacing:4px;">⚫⚫⚫</div>
+    </div>
+  </div>
+  <div id="bbMsg" style="font-size:15px; font-weight:800; color:#38bdf8; margin-bottom:12px; min-height:22px;">서로 다른 숫자 3개 입력 (예: 123)</div>
+  <div style="display:flex; justify-content:center; gap:8px;">
+    <input id="bbInput" type="text" maxlength="3" placeholder="123" style="width:110px; padding:10px; font-size:18px; font-weight:900; text-align:center; border:2px solid #facc15; border-radius:12px; background:#1e293b; color:#fff; letter-spacing:4px;" />
+    <button onclick="throwBall()" style="padding:10px 20px; font-size:15px; font-weight:900; border:none; border-radius:12px; background:#10b981; color:#052e16; cursor:pointer;">던지기</button>
+    <button onclick="resetBB()" style="padding:10px 14px; font-size:14px; font-weight:900; border:none; border-radius:12px; background:#facc15; color:#0f172a; cursor:pointer;">새 게임</button>
+  </div>
+  <div id="bbHist" style="margin-top:12px; max-height:130px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
+</div>
+<script>
+  let bbMax = 9; // 👈 [수정①] 기회 횟수 (예: 5, 9, 12)
+  let bbAns = [], bbLeft = 0, bbOver = false;
+
+  function resetBB() {
+    const pool = [1,2,3,4,5,6,7,8,9];
+    bbAns = [];
+    for (let i = 0; i < 3; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      bbAns.push(pool.splice(idx, 1)[0]);
+    }
+    bbLeft = bbMax;
+    bbOver = false;
+    document.getElementById('bbLeft').textContent = bbLeft;
+    document.getElementById('sLights').textContent = '⚫⚫⚫';
+    document.getElementById('bLights').textContent = '⚫⚫⚫';
+    document.getElementById('bbMsg').textContent = '서로 다른 숫자 3개 입력 (예: 123)';
+    document.getElementById('bbHist').innerHTML = '';
+    document.getElementById('bbInput').value = '';
+  }
+
+  function throwBall() {
+    if (bbOver) return;
+    const raw = document.getElementById('bbInput').value.trim();
+    if (!/^[1-9]{3}$/.test(raw) || new Set(raw).size !== 3) {
+      document.getElementById('bbMsg').textContent = '⚠️ 1~9 중 서로 다른 숫자 3개를 입력하세요!';
+      return;
+    }
+    const g = raw.split('').map(Number);
+    let s = 0, b = 0;
+    for (let i = 0; i < 3; i++) {
+      if (g[i] === bbAns[i]) s += 1;
+      else if (bbAns.includes(g[i])) b += 1;
+    }
+    bbLeft -= 1;
+    document.getElementById('bbLeft').textContent = bbLeft;
+    document.getElementById('sLights').textContent = '🟡'.repeat(s) + '⚫'.repeat(3 - s);
+    document.getElementById('bLights').textContent = '🟢'.repeat(b) + '⚫'.repeat(3 - b);
+    const row = document.createElement('div');
+    row.style.cssText = 'background:#1e293b; border-radius:8px; padding:5px 12px; font-size:13px; font-weight:800; display:flex; justify-content:space-between;';
+    row.innerHTML = '<span>#' + (bbMax - bbLeft) + ' &nbsp; ' + raw + '</span><span style="color:#facc15;">' + s + 'S ' + b + 'B</span>';
+    document.getElementById('bbHist').prepend(row);
+    if (s === 3) {
+      bbOver = true;
+      document.getElementById('bbMsg').textContent = '🎉 홈런! 정답은 ' + bbAns.join('') + '!';
+    } else if (bbLeft <= 0) {
+      bbOver = true;
+      document.getElementById('bbMsg').textContent = '😢 아웃! 정답은 ' + bbAns.join('') + '이었어요';
+    } else {
+      document.getElementById('bbMsg').textContent = s === 0 && b === 0 ? 'OUT! 하나도 없어요' : s + ' 스트라이크 ' + b + ' 볼!';
+    }
+    document.getElementById('bbInput').value = '';
+  }
+  resetBB();
+<\/script>
+"""))`
       }
     ];
+
+    const PAGE_SIZE = 6;
+    let currentFilter = 'all';
+    let currentPage = 1;
 
     function escapeHtml(str) {
       return str
@@ -290,8 +858,26 @@ display(HTML("""
       t._timer = setTimeout(() => t.classList.add('opacity-0'), 1800);
     }
 
-    function copyCode(idx, btn) {
-      const text = ACTIVITIES[idx].code;
+    function toggleItem(idx) {
+      const el = document.getElementById(`acc-${idx}`);
+      if (el) el.classList.toggle('open');
+    }
+
+    function toggleAll(open) {
+      document.querySelectorAll('.acc-item').forEach(el => {
+        el.classList.toggle('open', open);
+      });
+    }
+
+    function goPage(page) {
+      currentPage = page;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyCode(idx, btn, event) {
+      if (event) event.stopPropagation();
+      const text = ALL_ITEMS[idx].code;
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -304,7 +890,7 @@ display(HTML("""
         btn.textContent = '✅ 복사 완료!';
         btn.classList.remove('bg-indigo-500', 'hover:bg-indigo-600');
         btn.classList.add('bg-emerald-500');
-        showToast(`[${ACTIVITIES[idx].badge}] 코드가 복사되었습니다! 코랩에 Ctrl+V 하세요.`);
+        showToast(`[#${ALL_ITEMS[idx].num} ${ALL_ITEMS[idx].title}] 복사 완료!`);
         setTimeout(() => {
           btn.textContent = old;
           btn.classList.remove('bg-emerald-500');
@@ -316,30 +902,94 @@ display(HTML("""
       ta.remove();
     }
 
-    const container = document.getElementById('cardsContainer');
-    container.innerHTML = ACTIVITIES.map((act, idx) => `
-      <article class="pop-card p-5 space-y-3">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span class="inline-block border text-xs font-black px-2.5 py-0.5 rounded-full mb-1.5 ${act.badgeCls}">${act.badge}</span>
-            <h2 class="text-lg font-black text-slate-900">${act.title}</h2>
-            <p class="text-sm text-slate-600 font-semibold mt-0.5">${act.desc}</p>
+    function render() {
+      const container = document.getElementById('cardsContainer');
+      const filtered = ALL_ITEMS
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => currentFilter === 'all' || item.group === currentFilter);
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const introEl = document.getElementById('colabIntro');
+      if (introEl) introEl.classList.toggle('hidden', currentPage !== 1);
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      container.innerHTML = pageItems.map(({ item: p, idx }) => `
+        <article id="acc-${idx}" class="acc-item pop-card flex flex-col">
+          <!-- Clickable Card Header -->
+          <div onclick="toggleItem(${idx})" class="w-full p-6 min-h-[136px] flex flex-col justify-between gap-3 cursor-pointer hover:bg-slate-50 transition select-none">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-slate-900 text-white text-xs font-black px-3 py-1 rounded-full shrink-0">#${p.num}</span>
+                <span class="inline-block border text-xs font-black px-2.5 py-0.5 rounded-full shrink-0 ${p.badgeCls}">${p.badge}</span>
+                ${p.fixNote ? `<span class="bg-emerald-100 text-emerald-800 border border-emerald-700 text-[11px] font-black px-2 py-0.5 rounded-full shrink-0">오류 수정됨</span>` : ''}
+              </div>
+              <span class="acc-arrow text-slate-500 font-black text-lg leading-none px-1 shrink-0">▼</span>
+            </div>
+            <div>
+              <h2 class="text-xl font-black text-slate-900 leading-snug">${p.title}</h2>
+              <p class="text-sm text-slate-500 font-semibold mt-1 line-clamp-2">${p.note}</p>
+            </div>
           </div>
-          <button type="button" onclick="copyCode(${idx}, this)" class="btn-pop bg-indigo-500 hover:bg-indigo-600 text-white text-xs md:text-sm font-black px-4 py-2 rounded-xl whitespace-nowrap">
-            📋 복사하기
-          </button>
-        </div>
-        <div class="rounded-xl bg-slate-900 text-slate-100 p-4 overflow-x-auto border-2 border-slate-900">
-          <pre class="text-xs md:text-sm leading-relaxed"><code>${escapeHtml(act.code)}</code></pre>
-        </div>
-        <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-3.5 text-xs md:text-sm text-amber-950">
-          <div class="font-black mb-1.5">🛠️ 수정해 볼 부분 (1분 챌린지)</div>
-          <ul class="list-disc list-inside space-y-0.5 font-semibold">
-            ${act.tips.map(t => `<li>${t}</li>`).join('')}
-          </ul>
-        </div>
-      </article>
-    `).join('');
+
+          <!-- Collapsible Body -->
+          <div class="acc-body border-t-2 border-slate-200 p-5 space-y-3 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sm text-slate-600 font-semibold">${p.note}</p>
+              <button type="button" onclick="copyCode(${idx}, this, event)" class="btn-pop bg-indigo-500 hover:bg-indigo-600 text-white text-xs md:text-sm font-black px-4 py-2 rounded-xl whitespace-nowrap">
+                📋 복사하기
+              </button>
+            </div>
+            ${p.fixNote ? `<p class="text-xs text-emerald-700 font-extrabold">✔ ${p.fixNote}</p>` : ''}
+
+            <div class="rounded-xl bg-slate-900 text-slate-100 p-4 overflow-x-auto border-2 border-slate-900">
+              <pre class="text-xs md:text-sm leading-relaxed"><code>${escapeHtml(p.code)}</code></pre>
+            </div>
+
+            ${p.tips ? `
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-3.5 text-xs md:text-sm text-amber-950">
+              <div class="font-black mb-1.5">🛠️ 수정해 볼 부분 (1분 챌린지)</div>
+              <ul class="list-disc list-inside space-y-0.5 font-semibold">
+                ${p.tips.map(t => `<li>${t}</li>`).join('')}
+              </ul>
+            </div>` : ''}
+          </div>
+        </article>
+      `).join('');
+
+      // Pagination Controls
+      const pagEl = document.getElementById('pagination');
+      if (totalPages <= 1) {
+        pagEl.innerHTML = '';
+        return;
+      }
+      let pagHtml = `<button type="button" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="btn-pop bg-white disabled:opacity-40 disabled:cursor-not-allowed text-slate-900 text-sm font-black px-3.5 py-2 rounded-xl">◀ 이전</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        pagHtml += `<button type="button" onclick="goPage(${i})" class="btn-pop ${i === currentPage ? 'bg-slate-900 text-white' : 'bg-white text-slate-900 hover:bg-slate-100'} text-sm font-black w-10 h-10 rounded-xl">${i}</button>`;
+      }
+      pagHtml += `<button type="button" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="btn-pop bg-white disabled:opacity-40 disabled:cursor-not-allowed text-slate-900 text-sm font-black px-3.5 py-2 rounded-xl">다음 ▶</button>`;
+      pagEl.innerHTML = pagHtml;
+    }
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        currentPage = 1;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === currentFilter;
+          b.className = active
+            ? 'filter-btn bg-slate-900 text-white border-2 border-slate-900 text-xs md:text-sm font-black px-3.5 py-1.5 rounded-xl'
+            : 'filter-btn bg-white text-slate-800 border-2 border-slate-300 hover:border-slate-900 text-xs md:text-sm font-black px-3.5 py-1.5 rounded-xl';
+        });
+        render();
+      });
+    });
+
+    render();
   </script>
 </body>
 </html>
